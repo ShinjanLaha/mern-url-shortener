@@ -10,9 +10,11 @@ function App() {
   const [shortUrl, setShortUrl] = useState("");
   const [copied, setCopied] = useState(false);
   const [qrImage, setQrImage] = useState("");
+  const [loading, setloading] = useState(false);
 
   const handleShorten = async () => {
-    if(!url)return;
+    if(!url || loading)return;
+    setloading(true);
 
     try {
       const res = await axios.post(`${API_BASE_URL}/shorten`, {
@@ -28,6 +30,8 @@ function App() {
     } catch (err) {
       console.log(err);
       alert("Something went wrong")
+    } finally{
+      setloading(false);
     }
   }
 
@@ -43,7 +47,9 @@ function App() {
         <input type="text" className="input input-success w-full"
         placeholder="Enter long URL" value={url}
         onChange={(e) => setUrl(e.target.value)}/>
-        <button onClick={handleShorten} className="btn btn-primary w-full sm:auto">Shorten</button>
+        <button onClick={handleShorten} className="btn btn-primary w-full sm:auto"
+         disabled={loading}
+        >Shorten</button>
       </div>
       {shortUrl && (
         <div className="flex flex-col items-center max-w-3xl w-full">
